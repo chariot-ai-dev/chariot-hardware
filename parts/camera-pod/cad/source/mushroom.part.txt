@@ -1,0 +1,81 @@
+partdown 3
+part "Mushroom carrier" {
+  material "ASA" (density: 1070 kg/m3)
+  color "#ece9e1"
+  made by print(walls: 4, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+  param tube_od = 50 mm in 48..52 mm "Tube outside"
+  param tube_id = 46 mm in 44..48 mm "Tube inside"
+  param slip = 0.3 mm in 0.1..0.6 mm "Gap to the tube, each side"
+  param cap_d = 60 mm in 58..70 mm "Cap diameter"
+  param vent = 5 mm in 3..8 mm "Air gap over the tube"
+  param tube_top = 63 mm in 60..66 mm "Lens axis to tube end"
+  param bay = 52 mm in 50..54 mm "Height of the camera bay"
+  // The camera plate screws onto this plane, 2.8 behind the tube axis
+  let seat = -2.8 mm
+  let r = tube_id / 2 - slip
+  let roof = tube_top + vent + 4 mm
+  let rc = cap_d / 2
+  let deck_low = -(bay / 2 + 12 mm)
+
+  // The cap. Its 45 degree shoulder prints without supports, flat top on the bed.
+  sketch cap_half on xz { half = polygon([[0, roof], [rc - 9.6 mm, roof], [rc - 2.6 mm, roof - 7 mm], [rc - 2.6 mm, tube_top - 4 mm], [rc, tube_top - 4 mm], [rc, roof - 6 mm], [rc - 10.5 mm, roof + 4.5 mm], [0, roof + 4.5 mm]]) }
+  cap = revolve(cap_half, axis: y)
+  soft_cap = fillet(edges(near: [rc - 10.5 mm, 0, roof + 4.5 mm]), 4 mm)
+  soft_brim = fillet(edges(near: [rc, 0, roof - 6 mm]), 3 mm)
+
+  // Cross that rests on the tube's end, so the cap cannot be pushed in, and leaves four air exits
+  sketch cross_top on xy(tube_top) { cross = (rect(2 * rc, 7.4 mm, center: [0, -seat + 3.7 mm]) + rect(11 mm, rc, center: [0, -rc / 2]) + rect(8 mm, rc, center: [0, rc / 2])) & circle(r: rc - 2 mm) }
+  rests = extrude(cross_top, 3 mm)
+  sketch core_top on xy(tube_top) { cross = (rect(2 * rc, 7.4 mm, center: [0, -seat + 3.7 mm]) + rect(11 mm, rc, center: [0, -rc / 2]) + rect(8 mm, rc, center: [0, rc / 2])) & circle(r: rc - 7.5 mm) }
+  core = extrude(core_top, roof - tube_top + 0.5 mm)
+
+  // Same cross inside the tube: four vertical channels run past it
+  sketch cross_stem on xy(bay / 2) { cross = (rect(2 * r, 7.4 mm, center: [0, 3.7 mm - seat]) + rect(11 mm, r - seat, center: [0, (-seat - r) / 2]) + rect(8 mm, r, center: [0, r / 2])) & circle(r: r) }
+  stem = extrude(cross_stem, tube_top - bay / 2 + 0.5 mm)
+
+  // Two side rails and a back spine carry the lower deck past the camera and leave its front open
+  sketch rails_plan on xy(-bay / 2 - 12 mm) { rails = (rect(2 * r, 16 mm) - rect(40.7 mm, 60 mm) + rect(18 mm, 10 mm, center: [0, 24.7 mm])) & circle(r: r) }
+  rails = extrude(rails_plan, bay + 14 mm)
+
+  // Lower deck. Its back is open on one side, where the camera's wires come up.
+  sketch deck_plan on xy(deck_low) { cross = (rect(2 * r, 7.4 mm, center: [0, 3.7 mm - seat]) + rect(11 mm, r - seat, center: [0, (-seat - r) / 2]) + rect(6 mm, 14 mm, center: [8 mm, 15.5 mm])) & circle(r: r) }
+  deck = extrude(deck_plan, 12 mm)
+  sketch wire_plan on xy(-bay / 2 + 1 mm) { notch = rect(14.5 mm, 8 mm, center: [-2.7 mm, 12.6 mm], corner: 1.5 mm) }
+  wire_notch = cut(wire_plan, depth: 14 mm)
+
+  // Two roofs over the camera, front and back. Drips from the air exits run off them to the sides, not onto the lens or the boards.
+  // why: the slopes are 45 degrees, so they print without supports with the cap on the bed
+  sketch roof_front on xz(r) { roof = polygon([[0, 54.5 mm], [17 mm, 37.5 mm], [17 mm, 34 mm], [0, 51 mm], [-17 mm, 34 mm], [-17 mm, 37.5 mm]]) }
+  front_roof = extrude(roof_front, r + 3.5 mm, down: true)
+  sketch roof_back on xz(-5 mm) { roof = polygon([[0, 43 mm], [12.5 mm, 30.5 mm], [12.5 mm, 27 mm], [0, 39.5 mm], [-12.5 mm, 27 mm], [-12.5 mm, 30.5 mm]]) }
+  back_roof = extrude(roof_back, r - 5 mm, down: true)
+  // Everything below the cap passes down the tube
+  sketch bore_plan on xy(tube_top - 0.5 mm) { keep_in = circle(r: r) }
+  tube_clear = cut(bore_plan, depth: 130 mm, outside: true)
+
+  // Tail that the cable is tied to, so a tug stops here and not at the board
+  param tail_len = 30 mm in 20..34 mm "Cable tail length"
+  sketch tail_plan on xy(deck_low + 1 mm) { t = rect(9 mm, 12 mm, center: [0, r - 3 mm]) & circle(r: r) }
+  tail = extrude(tail_plan, tail_len + 1 mm, down: true)
+  soft_tail = fillet(edges(tail.end), 1.5 mm)
+  // Three holes for 3 mm wide cable ties
+  param ties: count = 3 in 2..3 "Cable tie holes"
+  sketch tie_plan on yz { holes = repeat(rect(2.2 mm, 4 mm, corner: 0.8 mm), at: row(from: [r - 6 mm, deck_low - 6 mm], to: [r - 6 mm, deck_low - tail_len + 5 mm], count: ties)) }
+  tie_holes = cut(tie_plan)
+
+  // Heat-set inserts, M3 x 5.7: window screws at the front, camera plate beside them
+  frame hood_face = place(origin: [0, -r, 0], z: [0, -1, 0], x: [1, 0, 0])
+  hood_inserts = hole(hood_face, at: [[0, 30.5 mm], [0, -30.5 mm]], d: 4 mm, depth: 8 mm)
+  sketch insert_plan on xz(seat) { h = repeat(circle(d: 4 mm), at: grid(center: [0, 0], count: [2, 2], step: [26 mm, 58 mm])) }
+  tray_inserts = cut(insert_plan, depth: 6.4 mm)
+
+  frame brass_a = place(origin: [-13 mm, -seat, 29 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame brass_b = place(origin: [13 mm, -seat, 29 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame brass_c = place(origin: [-13 mm, -seat, -29 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame brass_d = place(origin: [13 mm, -seat, -29 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame brass_e = place(origin: [0, -r, 30.5 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame brass_f = place(origin: [0, -r, -30.5 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame lens = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(cap.top, at: [0, 0])
+}

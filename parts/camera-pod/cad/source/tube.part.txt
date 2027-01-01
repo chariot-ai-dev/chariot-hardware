@@ -1,0 +1,27 @@
+partdown 3
+part "Aluminium tube" {
+  material "6061-T6"
+  color "#c3c8cd"
+  made by saw then drill
+  designation "Aluminium tube 50 x 2 mm, {length:mm} long"
+  // rough: outside size and wall are a guess, so measure the real tube
+  param od = 50 mm in 48..52 mm "Outside diameter"
+  param wall = 2 mm in 1.5..3 mm "Wall"
+  param length = 150 mm in 130..220 mm "Length"
+  param above = 63 mm in 60..66 mm "Lens axis to top end"
+  param window = 48 mm in 40..48 mm "Lens window"
+
+  // Plain tube, cut square. z = 0 is the lens axis, and the lens looks toward -Y.
+  sketch section on xy(above) { ring = circle(d: od) - circle(d: od - 2 * wall) }
+  body = extrude(section, length, down: true)
+  // One hole saw cut, through the front wall only
+  // why: 48 mm, so nearly all of the 135 x 100.7 degree fisheye picture gets out, corners too. The lens sits inside the tube, close to the wall.
+  sketch window_plan on xz(od / 2 + 1 mm) { opening = circle(d: window) }
+  lens_window = cut(window_plan, depth: od / 2)
+  // Two screws hold the window frame, and the mushroom behind it
+  sketch hood_plan on xz(od / 2 + 1 mm) { screws = repeat(circle(d: 3.4 mm), at: [[0, 30.5 mm], [0, -30.5 mm]]) }
+  hood_screws = cut(hood_plan, depth: od / 2)
+  frame lens = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame low = place(origin: [0, 0, above - length], z: [0, 0, 1], x: [1, 0, 0])
+  frame ring_seat = place(origin: [0, 0, 46 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

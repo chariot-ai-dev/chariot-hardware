@@ -1,0 +1,78 @@
+partdown 3
+part "Front mount, outer disc" {
+  material "ASA" (density: 1070 kg/m3)
+  color "#2f5d9b"
+  made by print(walls: 6, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+  // rough: the loop was measured from photos, to about 3 mm. Check its opening (78 mm) before printing.
+  param loop_r = 49 mm in 45..54 mm "Loop radius, to the tube's middle"
+  param chair_tube = 20 mm in 18..22 mm "Armrest tube"
+  param disc_d = 112 mm in 104..124 mm "Disc diameter"
+  param thick = 20 mm in 14..20 mm "Disc thickness"
+  param tube_od = 50 mm in 48..52 mm "Pod tube"
+  let face = chair_tube / 2 - 4 mm
+  let pod_y = -89 mm
+  let pod_x = -8 mm
+  let low = -156 mm
+
+  // Axes: x points out from the chair, y back, z up. The origin is the middle of the loop, where the bolt goes.
+  // Spine behind the pod, which joins its two rings
+  sketch spine_plan on yz(-34 mm) { p = polygon([[-64 mm, low], [-42 mm, low], [6 mm, -78 mm], [6 mm, -69 mm], [-15 mm, -63 mm], [-30 mm, -54.5 mm], [-47 mm, -45 mm], [-47 mm, -38 mm], [-64 mm, -38 mm]]) }
+  spine = extrude(spine_plan, face + thick + 34 mm)
+  // why: two rings, above and below the camera, so a knock lands between them and cannot lever one open
+  sketch ring_plan on xy(-58 mm) { r = rect(face + thick + 45 mm, 98 mm, center: [(face + thick - 45 mm) / 2, -77 mm], corner: [16 mm, 16 mm, 3 mm, 3 mm]) & rect(200 mm, 90 mm, center: [0, -92 mm]) + rect(18 mm, 20 mm, center: [pod_x, -127 mm], corner: 3 mm) }
+  ring = extrude(ring_plan, 20 mm)
+  sketch low_ring_plan on xy(low) { r = rect(face + thick + 42 mm, 80 mm, center: [(face + thick - 42 mm) / 2, -84 mm], corner: [16 mm, 16 mm, 3 mm, 3 mm]) }
+  low_ring = extrude(low_ring_plan, 20 mm)
+
+  // Pocket for the inner disc's tab. Bolted together here, both discs carry the pod.
+  sketch pocket_plan on yz(-5.7 mm) { p = polygon([[-44.6 mm, -30 mm], [-44.6 mm, -97 mm], [40 mm, -97 mm], [40 mm, -30 mm]]) }
+  tab_pocket = cut(pocket_plan, depth: 60 mm)
+  // Rounded, since a sharp corner here would start a crack between layers
+  pocket_round = fillet(edges(tab_pocket.start, tab_pocket.walls, concave), 6 mm)
+
+  // Fills the corner under the loop, so the spine meets the disc in a wide curve. It clears the tube by 3 mm.
+  sketch root_plan on yz(0.3 mm) { r = polygon([[-66 mm, -66 mm], [-66 mm, -38 mm], [-55 mm, -38 mm], [-49 mm, -21 mm], [0, 0], [10 mm, -54 mm], [-14 mm, -64 mm]]) }
+  root = extrude(root_plan, face)
+  root_room = cut(along: [[0, 98 mm, loop_r], [0, -loop_r, loop_r], [0, -loop_r, -0.662 * loop_r], [0, 69 mm - loop_r, -0.662 * loop_r - 29.3 mm]], d: chair_tube + 6 mm, bend: loop_r - 0.1 mm)
+  sketch disc_plan on yz(face) { d = circle(d: disc_d) & rect(200 mm, 142 mm, center: [0, -29 mm]) }
+  disc = extrude(disc_plan, thick)
+  // Hub that enters the loop. The two hubs meet just as the discs grip the tube, so the bolt cannot crush them.
+  sketch hub_plan on yz(0.3 mm) { h = circle(r: loop_r - chair_tube / 2 - 1.5 mm) }
+  hub = extrude(hub_plan, face)
+  // Arm to the pod, thick because every knock on the pod passes through it
+  sketch arm_plan on yz(face) { a = polygon([[26 mm, -48 mm], [16 mm, -74 mm], [6 mm, -78 mm], [-42 mm, low], [pod_y, low], [pod_y, low + 20 mm], [-64 mm, low + 20 mm], [-64 mm, -58 mm], [pod_y, -58 mm], [pod_y, -38 mm], [-57 mm, -38 mm], [-51 mm, -21 mm], [0, 0]]) }
+  arm = extrude(arm_plan, thick)
+  // Groove that follows the loop and its sloping tail, so the disc cannot turn. It leaves 0.5 mm all round for a strip of rubber.
+  groove = cut(along: [[0, 98 mm, loop_r], [0, -loop_r, loop_r], [0, -loop_r, -0.662 * loop_r], [0, 69 mm - loop_r, -0.662 * loop_r - 29.3 mm]], d: chair_tube + 1 mm, bend: loop_r - 0.1 mm)
+  // why: the joystick's bracket is clamped round the front of the right loop, so both mounts leave that spot free
+  sketch notch_plan on yz(-50 mm) { n = rect(60 mm, 44 mm, center: [-56 mm, 2 mm], corner: 5 mm) }
+  joystick_notch = cut(notch_plan)
+
+  // Slope on the upper ring's near edge, so the camera's 100.7 degree tall picture passes it
+  sketch view_top on xz(-pod_y) { v = polygon([[pod_x - 37 mm, -61 mm], [pod_x - 39.3 mm, -58 mm], [pod_x - 62 mm, -29 mm], [pod_x - 62 mm, -61 mm]]) }
+  top_slope = cut(view_top, axis: y, at: pod_x, angle: 180 deg)
+  sketch bore_plan on xy { b = circle(d: tube_od + 0.4 mm, center: [pod_x, pod_y]) }
+  pod_bore = cut(bore_plan)
+  sketch slit_plan on xy(-37 mm) { s = rect(2.5 mm, 30 mm, center: [pod_x, -131 mm]) }
+  slit = cut(slit_plan, depth: 22 mm)
+  sketch pinch_plan on yz { p = circle(d: 4.5 mm, center: [-131.5 mm, -45 mm]) }
+  pinch = cut(pinch_plan)
+  // M8 bolt, with its wide washer sunk so little sticks out
+  frame bolt_face = place(origin: [face + thick, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  bolt = hole(bolt_face, at: [0, 0], d: 8.5 mm, counterbore_d: 30 mm, counterbore_depth: 4 mm)
+  soft_bolt_seat = fillet(edges(bolt.counterbore_floor, bolt.counterbore_wall, concave), 2.9 mm)
+  tie_bolt = hole(bolt_face, at: [-31 mm, -80 mm], d: 6.5 mm, counterbore_d: 22 mm, counterbore_depth: 4 mm)
+  soft_seat = fillet(edges(tie_bolt.counterbore_floor, tie_bolt.counterbore_wall, concave), 1.9 mm)
+  // Heading marks every 15 degrees
+  sketch mark_plan on xy(-38 mm) { marks = move(spin(turn(rect(0.8 mm, 3 mm, center: [0, tube_od / 2 + 1.5 mm]), -165 deg), count: 23, step: 15 deg), by: [pod_x, pod_y]) }
+  marks = cut(mark_plan, depth: 0.6 mm)
+
+  frame loop = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame pod = place(origin: [pod_x, pod_y, -48 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame bolt_seat = place(origin: [face + thick - 4 mm, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame tie_seat = place(origin: [face + thick - 4 mm, -31 mm, -80 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame pinch_seat = place(origin: [pod_x + 9 mm, -131.5 mm, -45 mm], z: [1, 0, 0], x: [0, 1, 0])
+  // why: flat on its outer face, the layers run the long way through the arm
+  frame print_bed = place(origin: [face + thick, 30 mm, 0], z: [1, 0, 0], x: [0, 1, 0])
+}

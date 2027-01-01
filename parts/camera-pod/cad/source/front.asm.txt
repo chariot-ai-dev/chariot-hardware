@@ -1,0 +1,12 @@
+partdown 3
+assembly "Front mount" {
+  use outer = part("front_mount.part")
+  use inner = part("front_clamp.part")
+  use bolt = part("m8.part", grip: 40 mm, length: 55 mm)
+  use tie_bolt = part("m6.part", grip: 44 mm, length: 55 mm)
+  use pinch_bolt = part("m4.part", grip: 18 mm, washer_d: 9 mm)
+  joint pair = fixed(outer.loop, inner.loop, same_way: true)
+  joint through = fixed(outer.bolt_seat, bolt.seat, same_way: true)
+  joint tie = fixed(outer.tie_seat, tie_bolt.seat, same_way: true)
+  joint pinch = fixed(outer.pinch_seat, pinch_bolt.seat, same_way: true)
+}

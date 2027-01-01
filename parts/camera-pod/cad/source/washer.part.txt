@@ -1,0 +1,11 @@
+partdown 3
+part "M3 washer" {
+  material "304 stainless"
+  color "#a9adb2"
+  bought
+  designation "DIN 125 M3 washer A2, 7 mm"
+  sketch plan on xy { w = circle(d: 7 mm) - circle(d: 3.2 mm) }
+  washer = extrude(plan, 0.5 mm)
+  frame under = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame top = place(origin: [0, 0, 0.5 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

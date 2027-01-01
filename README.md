@@ -10,7 +10,7 @@ The chair's mechanical parts and its hardware as configured: CAD, print files, c
 | `parts/<name>/` | one folder for each mechanical part |
 | [`parts/_template/`](parts/_template/README.md) | copy this for a new part |
 
-Revision 1 · 2027-01-01. No part is designed here yet. Nothing here is approved for a person or for driving.
+Revision 1 · 2027-01-01. The camera pod and its four holders are here as drafts. Nothing here is approved for a person or for driving.
 
 ## Add a part
 

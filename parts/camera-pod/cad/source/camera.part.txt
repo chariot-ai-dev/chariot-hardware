@@ -1,0 +1,48 @@
+partdown 3
+part "Camera module (stand-in)" {
+  mass 60 g
+  color "#33483a"
+  bought
+  designation "IMX335 5MP IP camera module, 38 x 38 mm, 12 V, 1.8 mm CS lens"
+  // why: these six sizes were measured on the real camera
+  param board = 38 mm in 32..38.5 mm "Board size"
+  param board_t = 1.6 mm in 1..2 mm "Board thickness"
+  param holes = 34 mm in 26..34.5 mm "M2 hole spacing"
+  param below = 10 mm in 6..11 mm "Space behind the board"
+  param lens_up = 25 mm in 20..27 mm "Lens front above the board"
+  param lens_d = 28 mm in 14..30 mm "Lens diameter"
+  // rough: holder, ears, connector and lock screw are read from one photo, to a few mm
+  param ear_up = 5 mm in 2..10 mm "Holder ears above the board"
+  param holder_up = 13 mm in 9..15 mm "Holder top above the board"
+  param lock_up = 10.5 mm in 7..14 mm "Lens lock screw above the board"
+  // why: the camera goes down the tube with its lens on. This is as far forward as a 28 mm lens can sit in a 46 mm bore with clearance.
+  param lens_front = 17.2 mm in 15..17.6 mm "Lens front to tube axis"
+  let face = lens_front - lens_up
+  sketch board_plan on xz(face) { b = rect(board, board, corner: 1 mm) - repeat(circle(d: 2.2 mm), at: grid(center: [0, 0], count: [2, 2], step: [holes, holes])) }
+  board_plate = extrude(board_plan, board_t, down: true)
+  // Chips and the cable's connector behind the board. The connector's mouth looks down.
+  sketch chip_plan on xz(face - board_t + 0.1 mm) { chips = rect(18 mm, 18 mm, center: [0, 3 mm]) }
+  chips = extrude(chip_plan, 3 mm, down: true)
+  sketch plug_plan on xz(face - board_t + 0.1 mm) { plug = rect(12.5 mm, 6 mm, center: [-4 mm, -18 mm]) }
+  connector = extrude(plug_plan, 5.5 mm, down: true)
+  // Lens holder: a plate with four ears that stand on pillars over the board's holes
+  sketch pillar_plan on xz(face - 0.1 mm) { p = repeat(circle(d: 4.4 mm) - circle(d: 1.7 mm), at: grid(center: [0, 0], count: [2, 2], step: [holes, holes])) }
+  pillars = extrude(pillar_plan, ear_up)
+  sketch holder_plan on xz(face + ear_up - 2 mm) { holder = (rect(28 mm, 32 mm, corner: 4 mm) + repeat(circle(d: 4.9 mm), at: grid(center: [0, 0], count: [2, 2], step: [holes, holes])) + slot(from: [-holes / 2, -holes / 2], to: [holes / 2, holes / 2], width: 4.9 mm) + slot(from: [-holes / 2, holes / 2], to: [holes / 2, -holes / 2], width: 4.9 mm)) - repeat(circle(d: 1.7 mm), at: grid(center: [0, 0], count: [2, 2], step: [holes, holes])) }
+  holder = extrude(holder_plan, 2 mm)
+  sketch ring_plan on xz(face - 0.1 mm) { r = circle(d: 29.5 mm) }
+  holder_ring = extrude(ring_plan, holder_up + 0.1 mm)
+  // rough: a short lock screw, in place of the thumb screw, which is about 3 mm too long to pass down the tube
+  sketch lock_plan on yz(-13 mm) { s = circle(d: 2.5 mm, center: [-face - lock_up, 0]) }
+  lock_screw = extrude(lock_plan, 4 mm, down: true)
+  sketch barrel_plan on xz(face + holder_up - 0.1 mm) { m = circle(d: lens_d) }
+  barrel = extrude(barrel_plan, lens_up - holder_up + 0.1 mm)
+  sketch glass_plan on barrel.front { g = circle(d: lens_d - 8 mm) }
+  glass = cut(glass_plan, depth: 1.2 mm)
+  color barrel "#2a2d31"
+  color holder "#2a2d31"
+  color holder_ring "#2a2d31"
+  color connector "#d8d2bd"
+  color glass.floor "#5b6f95"
+  frame lens = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,25 @@
+partdown 3
+part "M4 clamp bolt" {
+  material "304 stainless"
+  color "#a9adb2"
+  bought
+  designation "ISO 4762 M4 x {length:mm} A2, with two washers of {washer_d:mm} mm and a DIN 985 nyloc nut"
+  // Head at z above 0, gripping 17.5 mm of plastic below
+  param grip = 17.5 mm in 15..26 mm "Grip"
+  param length = 25 mm in 20..35 mm "Length"
+  param washer_d = 12 mm in 9..12 mm "Washer"
+  sketch washer_plan on xy { w = circle(d: washer_d) }
+  washer = extrude(washer_plan, 1 mm)
+  sketch head_plan on xy(1 mm) { h = circle(d: 7 mm) }
+  head = extrude(head_plan, 4 mm)
+  socket_head = chamfer(edges(head.end), 0.4 mm)
+  sketch key_plan on head.end { h = ngon(6, across: 3 mm) }
+  key = cut(key_plan, depth: 2 mm)
+  sketch shank_plan on xy(1 mm) { s = circle(d: 4 mm) }
+  shank = extrude(shank_plan, length, down: true)
+  sketch low_washer on xy(-grip) { w = circle(d: washer_d) }
+  washer_low = extrude(low_washer, 1 mm, down: true)
+  sketch nut_plan on xy(-grip - 1 mm) { n = ngon(6, across: 7 mm) }
+  nut = extrude(nut_plan, 5 mm, down: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

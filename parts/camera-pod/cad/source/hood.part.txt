@@ -1,0 +1,42 @@
+partdown 3
+part "Window frame" {
+  material "ASA" (density: 1070 kg/m3)
+  // why: matt black, so its edges don't glint into a fisheye lens
+  color "#26282c"
+  made by print(walls: 4, infill: 60)
+  or made by print(process: "SLS"), material "PA12"
+  param tube_od = 50 mm in 48..52 mm "Tube outside"
+  param foam = 0.6 mm in 0.2..1 mm "Foam seal, squeezed"
+  param sheet_t = 0.5 mm in 0.25..0.75 mm "Clear sheet thickness"
+  param wall = 3 mm in 2.5..4 mm "Frame thickness"
+  let r_in = tube_od / 2 + 0.2 mm
+  let r_out = r_in + 0.8 mm + wall
+  // It lies between the mount's two rings
+  let half = 34.5 mm
+
+  // Clip that hugs the tube a little past its widest point, so it stays on by itself while the screws go in
+  sketch clip_plan on xy(half) {
+    ring = circle(r: r_out) - circle(r: r_in)
+    front = polygon([[0, 0], [40 mm, 11.5 mm], [40 mm, -40 mm], [-40 mm, -40 mm], [-40 mm, 11.5 mm]])
+    clip = ring & front
+  }
+  clip = extrude(clip_plan, 2 * half, down: true)
+  // Shallow pocket for the foam and the curved clear sheet
+  sketch pocket_plan on xy(27.2 mm) { p = circle(r: tube_od / 2 + foam + sheet_t) & polygon([[0, 0], [40 mm, -0.4 mm], [40 mm, -40 mm], [-40 mm, -40 mm], [-40 mm, -0.4 mm]]) }
+  pocket = cut(pocket_plan, depth: 54.4 mm)
+  // View opening. It widens outward, so it stays out of the fisheye view.
+  sketch view_out on xz(31 mm) { v = rect(68 mm, 50 mm, corner: 9 mm) }
+  sketch view_in on xz(11 mm) { v = rect(52 mm, 40 mm, corner: 8 mm) }
+  view = cut(loft: [view_out, view_in])
+  // Drip lip over the opening. The picture still sees more than 50 degrees up under it.
+  sketch lip_plan on xy(27.2 mm) { lip = (circle(r: r_out + 1.7 mm) - circle(r: r_out - 0.5 mm)) & polygon([[0, 0], [40 mm, -30 mm], [40 mm, -50 mm], [-40 mm, -50 mm], [-40 mm, -30 mm]]) }
+  lip = extrude(lip_plan, 1.2 mm, down: true)
+  frame screw_a = place(origin: [0, -27.2 mm, 30.5 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame screw_b = place(origin: [0, -27.2 mm, -30.5 mm], z: [0, -1, 0], x: [1, 0, 0])
+  sketch screw_plan on xz(40 mm) { s = repeat(circle(d: 3.4 mm), at: [[0, 30.5 mm], [0, -30.5 mm]]) }
+  screws = cut(screw_plan, depth: 30 mm)
+  sketch head_plan on xz(40 mm) { heads = repeat(circle(d: 6.2 mm), at: [[0, 30.5 mm], [0, -30.5 mm]]) }
+  heads = cut(head_plan, depth: 12.8 mm)
+  frame lens = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(clip.end, at: [0, 0])
+}

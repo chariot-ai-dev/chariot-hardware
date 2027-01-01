@@ -1,0 +1,18 @@
+partdown 3
+part "Clear window sheet" {
+  material "PETG clear sheet" (density: 1270 kg/m3)
+  color "#cfe3ee"
+  bought
+  designation "Clear PETG sheet {sheet_t:mm} mm thick, a {flat:mm} x {tall:mm} mm piece, with its protective film on"
+  param sheet_t = 0.5 mm in 0.25..0.75 mm "Thickness"
+  param foam = 0.6 mm in 0.2..1 mm "Foam seal, squeezed"
+  param tube_od = 50 mm in 48..52 mm "Tube outside"
+  param tall = 54 mm in 52..54.5 mm "Height"
+  let r = tube_od / 2 + foam
+  // Width before it is bent
+  let flat = round((r + sheet_t / 2) * 177.4 deg / 1 rad / 1 mm) * 1 mm
+  // Cut flat, then bent round the tube by the frame that holds it
+  sketch plan on xy(tall / 2) { s = (circle(r: r + sheet_t) - circle(r: r)) & polygon([[0, 0], [40 mm, -0.9 mm], [40 mm, -40 mm], [-40 mm, -40 mm], [-40 mm, -0.9 mm]]) }
+  sheet = extrude(plan, tall, down: true)
+  frame lens = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

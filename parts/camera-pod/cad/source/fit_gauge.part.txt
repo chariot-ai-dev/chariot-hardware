@@ -1,0 +1,11 @@
+partdown 3
+part "Fit gauge (print first)" {
+  material "ASA" (density: 1070 kg/m3)
+  color "#d9a441"
+  made by print(walls: 4, infill: 40)
+  // The real mushroom's lower deck, cut off below the camera. With the camera on its plate, it tries the whole fit in the tube in under an hour.
+  carrier = import("mushroom.part")
+  short = cut(above: xy(-18 mm))
+  no_tail = cut(below: xy(-38 mm))
+  frame print_bed = place(origin: [0, 0, -38 mm], z: [0, 0, -1], x: [1, 0, 0])
+}

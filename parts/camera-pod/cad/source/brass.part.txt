@@ -1,0 +1,10 @@
+partdown 3
+part "M3 heat-set insert" {
+  material "360 brass"
+  color "#c9a24a"
+  bought
+  designation "M3 x 5.7 brass heat-set insert, 4.0 mm hole"
+  sketch plan on xy { b = circle(d: 4 mm) - circle(d: 3 mm) }
+  body = extrude(plan, 5.7 mm, down: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

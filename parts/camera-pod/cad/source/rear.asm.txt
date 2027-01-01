@@ -1,0 +1,10 @@
+partdown 3
+assembly "Rear mount" {
+  use wedge = part("rear_mount.part")
+  use top_bolt = part("m5.part", grip: 49 mm, length: 60 mm)
+  use low_bolt = part("m5.part", grip: 37.5 mm, length: 50 mm)
+  use pinch_bolt = part("m4.part", grip: 18 mm, washer_d: 9 mm)
+  joint top = fixed(wedge.top_bolt, top_bolt.seat, same_way: true)
+  joint low = fixed(wedge.low_bolt, low_bolt.seat, same_way: true)
+  joint pinch = fixed(wedge.pinch_seat, pinch_bolt.seat, same_way: true)
+}

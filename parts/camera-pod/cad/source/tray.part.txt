@@ -1,0 +1,36 @@
+partdown 3
+part "Camera plate" {
+  material "ASA" (density: 1070 kg/m3)
+  // why: matt black, since the lens sees this plate's reflection in the clear window
+  color "#26282c"
+  made by print(walls: 4, infill: 60)
+  or made by print(process: "SLS"), material "PA12"
+  use camera = part("camera.part")
+  let holes = camera.holes
+  param travel = 1 mm in 0..1.2 mm "Alignment travel, up and down"
+  // The lens holder's ears rest on the back of this plate
+  let ears = camera.face + camera.ear_up
+
+  // why: it holds the camera by the front of the lens holder's ears, because behind the board there is no room left in the tube
+  sketch plan on xz(0.2 mm) { p = rect(39 mm, 47 mm, corner: 3 mm) - circle(d: 31.5 mm) }
+  plate = extrude(plan, 0.2 mm - ears, down: true)
+  // Four tabs above and below, screwed to the mushroom
+  sketch tab_plan on xz(0.2 mm) { t = repeat(rect(10.4 mm, 13.6 mm, corner: 2 mm), at: [[-13.3 mm, 26.8 mm], [13.3 mm, 26.8 mm], [-13.3 mm, -26.8 mm], [13.3 mm, -26.8 mm]]) }
+  tabs = extrude(tab_plan, 3 mm, down: true)
+  // M2 screws, from the front into the ears
+  sketch ear_holes on xz(5 mm) { h = repeat(circle(d: 2.4 mm), at: grid(center: [0, 0], count: [2, 2], step: [holes, holes])) }
+  ear_screws = cut(ear_holes, depth: 20 mm)
+  // Oversize holes under M3 washers: shift the camera or turn it level on the bench, then tighten
+  sketch align_plan on xz(5 mm) { h = repeat(circle(d: 3.2 mm + 2 * travel), at: grid(center: [0, 0], count: [2, 2], step: [26 mm, 58 mm])) }
+  align = cut(align_plan, depth: 20 mm)
+  frame screw_a = place(origin: [-13 mm, -0.2 mm, 29 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame screw_b = place(origin: [13 mm, -0.2 mm, 29 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame screw_c = place(origin: [-13 mm, -0.2 mm, -29 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame screw_d = place(origin: [13 mm, -0.2 mm, -29 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame ear_a = place(origin: [-holes / 2, -0.2 mm, holes / 2], z: [0, -1, 0], x: [1, 0, 0])
+  frame ear_b = place(origin: [holes / 2, -0.2 mm, holes / 2], z: [0, -1, 0], x: [1, 0, 0])
+  frame ear_c = place(origin: [-holes / 2, -0.2 mm, -holes / 2], z: [0, -1, 0], x: [1, 0, 0])
+  frame ear_d = place(origin: [holes / 2, -0.2 mm, -holes / 2], z: [0, -1, 0], x: [1, 0, 0])
+  frame lens = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(plate.start, at: [18 mm, 0])
+}

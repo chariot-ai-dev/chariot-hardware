@@ -1,0 +1,24 @@
+partdown 3
+part "M8 mount bolt" {
+  material "304 stainless"
+  color "#a9adb2"
+  bought
+  designation "ISO 7380 M8 x {length:mm} A2, with two wide DIN 9021 M8 washers (24 mm) and a DIN 985 nyloc nut"
+  // Origin under the head's washer, head toward +z
+  param grip = 35 mm in 30..45 mm "Grip"
+  param length = 50 mm in 40..60 mm "Length"
+  sketch washer_plan on xy { w = circle(d: 24 mm) }
+  washer = extrude(washer_plan, 2 mm)
+  sketch head_plan on xy(2 mm) { h = circle(d: 14 mm) }
+  head = extrude(head_plan, 4.4 mm)
+  dome = fillet(edges(head.end), 1.5 mm)
+  sketch key_plan on head.end { k = ngon(6, across: 5 mm) }
+  key = cut(key_plan, depth: 2 mm)
+  sketch shank_plan on xy(2 mm) { s = circle(d: 8 mm) }
+  shank = extrude(shank_plan, length, down: true)
+  sketch low_plan on xy(-grip) { w = circle(d: 24 mm) }
+  washer_low = extrude(low_plan, 2 mm, down: true)
+  sketch nut_plan on xy(-grip - 2 mm) { n = ngon(6, across: 13 mm) }
+  nut = extrude(nut_plan, 8 mm, down: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

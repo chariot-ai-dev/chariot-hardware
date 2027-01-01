@@ -1,0 +1,26 @@
+partdown 3
+assembly "Chariot camera pods" {
+  // Headings from the earlier camera drawing. Each pod turns in its ring, so set them on the chair.
+  param front_yaw = 25 deg in 0..42 deg "Front heading, outward"
+  param rear_yaw = 140 deg in 127..180 deg "Rear heading, from straight ahead"
+  use chair = part("chair.part")
+  use mount_fl = assembly("front.asm")
+  use pod_fl = assembly("pod.asm")
+  use mount_fr = assembly("front.asm", mirror: yz)
+  use pod_fr = assembly("pod.asm")
+  use mount_rl = assembly("rear.asm")
+  use pod_rl = assembly("pod.asm")
+  use mount_rr = assembly("rear.asm", mirror: yz)
+  use pod_rr = assembly("pod.asm")
+
+  joint on_floor = fixed(world, chair.floor, same_way: true)
+  // The spine or wedge behind each pod stops the window frame from turning all the way round
+  joint hold_fl = fixed(chair.loop_l, mount_fl.outer.loop, same_way: true)
+  joint heading_fl = revolute(chair.pod_fl, pod_fl.tube.ring_seat, same_way: true, limit: -42..42 deg, at: front_yaw)
+  joint hold_fr = fixed(chair.loop_r, mount_fr.outer.loop, same_way: true)
+  joint heading_fr = revolute(chair.pod_fr, pod_fr.tube.ring_seat, same_way: true, limit: -42..42 deg, at: -front_yaw)
+  joint hold_rl = fixed(chair.rear_l, mount_rl.wedge.pod, same_way: true)
+  joint heading_rl = revolute(chair.pod_rl, pod_rl.tube.ring_seat, same_way: true, limit: 127..220 deg, at: rear_yaw)
+  joint hold_rr = fixed(chair.rear_r, mount_rr.wedge.pod, same_way: true)
+  joint heading_rr = revolute(chair.pod_rr, pod_rr.tube.ring_seat, same_way: true, limit: -220..-127 deg, at: -rear_yaw)
+}

@@ -1,0 +1,15 @@
+partdown 3
+part "M2 pan head screw" {
+  material "304 stainless"
+  color "#a9adb2"
+  bought
+  designation "ISO 7045 M2 x {length:mm} A2, pan head"
+  // rough: this length is for ears with a thread. Without one, use M2 x 14 and a nut behind the board.
+  param length = 6 mm in 4..16 mm "Length"
+  sketch head_plan on xy { h = circle(d: 4 mm) }
+  head = extrude(head_plan, 1.6 mm)
+  dome = fillet(edges(head.end), 0.8 mm)
+  sketch shank_plan on xy { s = circle(d: 1.7 mm) }
+  shank = extrude(shank_plan, length, down: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

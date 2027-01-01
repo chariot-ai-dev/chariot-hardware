@@ -1,0 +1,24 @@
+partdown 3
+part "M5 tube bolt" {
+  material "304 stainless"
+  color "#a9adb2"
+  bought
+  designation "ISO 7380 M5 x {length:mm} A2, with two DIN 9021 M5 washers (15 mm) and a DIN 985 nyloc nut"
+  // Origin under the head's washer, head toward +z
+  param grip = 40 mm in 30..55 mm "Grip"
+  param length = 50 mm in 40..60 mm "Length"
+  sketch washer_plan on xy { w = circle(d: 15 mm) }
+  washer = extrude(washer_plan, 1.2 mm)
+  sketch head_plan on xy(1.2 mm) { h = circle(d: 9.5 mm) }
+  head = extrude(head_plan, 2.75 mm)
+  dome = fillet(edges(head.end), 1.5 mm)
+  sketch key_plan on head.end { k = ngon(6, across: 3 mm) }
+  key = cut(key_plan, depth: 2 mm)
+  sketch shank_plan on xy(1.2 mm) { s = circle(d: 5 mm) }
+  shank = extrude(shank_plan, length, down: true)
+  sketch low_plan on xy(-grip) { w = circle(d: 15 mm) }
+  washer_low = extrude(low_plan, 1.2 mm, down: true)
+  sketch nut_plan on xy(-grip - 1.2 mm) { n = ngon(6, across: 8 mm) }
+  nut = extrude(nut_plan, 5 mm, down: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

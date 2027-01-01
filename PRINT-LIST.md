@@ -1,11 +1,12 @@
 # Parts to design or print
 
-Revision 1 · 2027-01-01. **This list may be incomplete.** It was made from documents, not from the chair. No part below has CAD in this repository yet.
+Revision 1 · 2027-01-01. **This list may be incomplete.** It was made from documents, not from the chair. Only the camera holders have CAD here, as drafts.
 
 | Part | Quantity | Must hold or allow | Known | Open |
 |---|---:|---|---|---|
-| Camera holder, front left and right | 2, mirrored | camera; camera node beside it; opening for the microphone; the IMU rigid with the camera; two cables with strain relief | on the front of the armrest loops; yaw ±25°, pitch −15° | tube diameter, size of the node, lens offset |
-| Camera holder, rear left and right | 2, mirrored | the same | on the back tubes just below the push bar's foam; yaw ±140°, pitch −15° | tube diameter; the backrest moves a little, so the camera moves too |
+| Camera holder, front left and right. **Draft r1:** [left](parts/camera-holder-front-left/README.md), [right](parts/camera-holder-front-right/README.md) | 2, mirrored | camera; camera node beside it; opening for the microphone; the IMU rigid with the camera; two cables with strain relief | on the front of the armrest loops; yaw ±25°, pitch −15° | r1 looks level, not −15°; r1 has no room for the node; lens offset to be measured |
+| Camera holder, rear left and right. **Draft r1, on hold:** [left](parts/camera-holder-rear-left/README.md), [right](parts/camera-holder-rear-right/README.md) | 2, mirrored | the same | on the back tubes just below the push bar's foam; yaw ±140°, pitch −15° | r1 needs holes in the chair, so it is on hold; r1 looks level, not −15°; no room for the node; the backrest moves a little, so the camera moves too |
+| Camera pod, in all four holders. **Draft r1:** [pod](parts/camera-pod/README.md) | 4, all the same | camera with its lens on; rain off the camera; air; cable tied | 50 mm aluminium tube with a printed carrier; camera only, no node | fit, heat and rain not tested |
 | Housing for a camera node | 4, or part of the holder | ESP32-C3, 12 V to 5 V converter, IMU, microphone, lamp switches | the microphone needs a free path for sound, the node needs 12 V and SPI sockets that cannot be swapped | no board is designed |
 | Enclosure for BeagleBone and cape | 1 | board, cape, 5 V fan and its air, cable exits, access to the serial console and sockets | the design puts the cape near the chair's middle and the IMUs rigid on it | size, mounting place, heat in a closed box |
 | Enclosure or plate for power parts | 1 | fuses, switch, converters, contactor, drivers | separate from the logic board | depends on the motor driver and the protection design |

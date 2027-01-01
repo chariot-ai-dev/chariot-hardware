@@ -1,0 +1,114 @@
+partdown 3
+part "Wheelchair (reference only)" {
+  mass 30 kg
+  color "#aab0b6"
+  bought
+  designation "Existing wheelchair, not to be made"
+  // rough: simplified from photos with a tape measure, about 10 to 20 mm accuracy. Use it to place pods, not to make parts.
+  // Front is toward -Y, the floor is z = 0, and the middle of the rear axle is [0, 0, 159 mm].
+  let lean = 13 deg
+  let y_low = 5 mm + (265 mm - 857 mm) * tan(lean)
+  let y_arm = 5 mm + (640 mm - 857 mm) * tan(lean)
+  let y_sleeve = 5 mm + (839 mm - 857 mm) * tan(lean)
+  let y_foam = 5 mm + (872 mm - 857 mm) * tan(lean)
+  let y_top = 5 mm + (943 mm - 857 mm) * tan(lean)
+
+  back_frame = tube(along: [[210 mm, y_low, 265 mm], [210 mm, y_top, 943 mm], [-210 mm, y_top, 943 mm], [-210 mm, y_low, 265 mm]], d: 19 mm, bend: 34 mm)
+  push_bar = tube(along: [[210 mm, y_foam, 872 mm], [210 mm, y_top, 943 mm], [-210 mm, y_top, 943 mm], [-210 mm, y_foam, 872 mm]], d: 33 mm, bend: 34 mm)
+  sleeve_left = tube(along: [[210 mm, y_arm, 640 mm], [210 mm, y_sleeve, 839 mm]], d: 25 mm)
+  sleeve_right = tube(along: [[-210 mm, y_arm, 640 mm], [-210 mm, y_sleeve, 839 mm]], d: 25 mm)
+  sketch back_plan on yz { panel = polygon([[y_arm - 12 mm, 560 mm], [y_arm + 6 mm, 560 mm], [y_sleeve + 6 mm, 840 mm], [y_sleeve - 12 mm, 840 mm]]) }
+  back_panel = extrude(back_plan, 360 mm, both: true)
+  sketch low_back_plan on yz { p = polygon([[y_arm - 24 mm, 560 mm], [y_arm - 6 mm, 560 mm], [y_arm + 22 mm, 725 mm], [y_arm + 4 mm, 725 mm]]) }
+  low_back = extrude(low_back_plan, 404 mm, both: true)
+  cross_bar = tube(along: [[210 mm, 5 mm + (500 mm - 857 mm) * tan(lean), 500 mm], [-210 mm, 5 mm + (500 mm - 857 mm) * tan(lean), 500 mm]], d: 19 mm)
+
+  // The four holes drilled for the rear mounts (on hold: do not drill): 5.5 mm, straight through from side to side
+  sketch drill_plan on yz { d = circle(d: 5.5 mm, center: [5 mm + (857 mm - 857 mm) * tan(lean), 857 mm]) + circle(d: 5.5 mm, center: [5 mm + (755 mm - 857 mm) * tan(lean), 755 mm]) }
+  drilled_right = cut(drill_plan, depth: 60 mm, from: -240 mm)
+  drilled_left = cut(drill_plan, depth: 60 mm, from: 180 mm)
+
+  sketch seat_plan on xy(440 mm) { s = rect(420 mm, 386 mm, center: [0, -286 mm], corner: 40 mm) }
+  seat = extrude(seat_plan, 72 mm)
+  sketch rail_plan on xy(425 mm) { s = rect(380 mm, 340 mm, center: [0, -290 mm]) }
+  seat_base = extrude(rail_plan, 16 mm)
+
+  // Armrest: its front loop bends with a 49 mm radius round y = -378, z = 656, and its tail slopes down by 23 degrees
+  arm_left = tube(along: [[290 mm, -57 mm, 611 mm], [290 mm, -112 mm, 668 mm], [290 mm, -290 mm, 705 mm], [290 mm, -427 mm, 705 mm], [290 mm, -427 mm, 623.6 mm], [290 mm, -373 mm, 600.7 mm]], d: 20 mm, bend: 48.8 mm)
+  pivot_left = tube(along: [[200 mm, -57 mm, 611 mm], [302 mm, -57 mm, 611 mm]], d: 22 mm)
+  strut_left = tube(along: [[290 mm, -299 mm, 700 mm], [290 mm, -299 mm, 640 mm], [255 mm, -147 mm, 443 mm], [195 mm, -147 mm, 443 mm]], d: 18 mm, bend: 12 mm)
+  sketch pad_plan on yz(290 mm) { pad = polygon([[-129 mm, 672 mm], [-129 mm, 694 mm], [-370 mm, 736 mm], [-405 mm, 730 mm], [-415 mm, 716 mm], [-402 mm, 704 mm], [-290 mm, 702 mm]], corner: 3 mm) }
+  pad_left = extrude(pad_plan, 58 mm, both: true)
+  arm_right = mirror(arm_left + pivot_left + strut_left + pad_left, across: yz)
+
+  // Joystick, whose arm is clamped on the front of the right loop
+  sketch stick_side on yz(-320 mm) { h = polygon([[-480 mm, 690 mm], [-492 mm, 668 mm], [-560 mm, 668 mm], [-655 mm, 706 mm], [-655 mm, 714 mm], [-580 mm, 726 mm], [-505 mm, 722 mm]], corner: 5 mm) }
+  joystick = extrude(stick_side, 86 mm, both: true)
+  sketch stick_arm_plan on xy(650 mm) { a = rect(18 mm, 130 mm, center: [-292 mm, -470 mm]) }
+  stick_arm = extrude(stick_arm_plan, 19 mm)
+  // rough: the bracket's size is judged from photos
+  sketch bracket_plan on xy(640 mm) { a = rect(44 mm, 30 mm, center: [-290 mm, -424 mm], corner: 3 mm) }
+  stick_bracket = extrude(bracket_plan, 34 mm)
+  sketch stick_plan on xy(715 mm) { k = circle(d: 34 mm, center: [-320 mm, -530 mm]) }
+  stick_boot = extrude(stick_plan, 32 mm, draft: 14 deg)
+  sketch knob_plan on xy(745 mm) { k = circle(d: 10 mm, center: [-320 mm, -530 mm]) }
+  stick = extrude(knob_plan, 24 mm)
+
+  // Drive wheels, 565 mm apart, 317.5 mm across
+  sketch wheel_plan on yz(282.5 mm) { t = circle(d: 317.5 mm, center: [0, 158.75 mm]) - circle(d: 212 mm, center: [0, 158.75 mm]) }
+  tyre = extrude(wheel_plan, 58 mm, both: true)
+  round_tyre = fillet(edges(tyre.end + tyre.start, tyre.side(t.rim)), 14 mm)
+  sketch rim_plan on yz(290 mm) { s = circle(d: 216 mm, center: [0, 158.75 mm]) - circle(d: 192 mm, center: [0, 158.75 mm]) + circle(d: 50 mm, center: [0, 158.75 mm]) + move(spin(rect(94 mm, 20 mm, center: [58 mm, 0]), count: 5), by: [0, 158.75 mm]) }
+  rim = extrude(rim_plan, 26 mm, both: true)
+  motor = tube(along: [[290 mm, 0, 158.75 mm], [150 mm, 0, 158.75 mm]], d: 76 mm)
+  sketch guard_plan on yz(282.5 mm) { g = (circle(r: 180 mm, center: [0, 158.75 mm]) - circle(r: 175 mm, center: [0, 158.75 mm])) & polygon([[0, 158.75 mm], [-190 mm, 260 mm], [-120 mm, 400 mm], [150 mm, 400 mm], [150 mm, 240 mm]]) }
+  guard = extrude(guard_plan, 66 mm, both: true)
+  guard_stay = tube(along: [[262 mm, -40 mm, 180 mm], [262 mm, -40 mm, 333 mm]], d: 12 mm)
+
+  // Swing arms, front hinges and casters
+  sketch beam_plan on yz(238 mm) { b = polygon([[20 mm, 130 mm], [-20 mm, 200 mm], [-480 mm, 420 mm], [-500 mm, 350 mm]], corner: 8 mm) + circle(r: 40 mm, center: [-490 mm, 385 mm]) + slot(from: [-490 mm, 385 mm], to: [-623 mm, 311 mm], width: 44 mm) }
+  beam = extrude(beam_plan, 30 mm, both: true)
+  hinge = tube(along: [[190 mm, -490 mm, 385 mm], [262 mm, -490 mm, 385 mm]], d: 78 mm)
+  stem_link = tube(along: [[238 mm, -623 mm, 300 mm], [286 mm, -628 mm, 270 mm]], d: 34 mm)
+  caster_stem = tube(along: [[286 mm, -631 mm, 290 mm], [286 mm, -631 mm, 212 mm]], d: 36 mm)
+  sketch fork_plan on yz(286 mm) { f = polygon([[-655 mm, 222 mm], [-605 mm, 222 mm], [-558 mm, 95 mm], [-584 mm, 95 mm]], corner: 5 mm) }
+  fork = extrude(fork_plan, 62 mm, both: true)
+  sketch gap_plan on yz(286 mm) { f = circle(r: 108 mm, center: [-571 mm, 101.6 mm]) }
+  fork_gap = cut(gap_plan, depth: 48 mm, both: true)
+  sketch caster_plan on yz(286 mm) { c = circle(d: 203.2 mm, center: [-571 mm, 101.6 mm]) }
+  caster = extrude(caster_plan, 42 mm, both: true)
+  round_caster = fillet(edges(caster.end + caster.start, caster.sides), 12 mm)
+  caster_axle = tube(along: [[255 mm, -571 mm, 101.6 mm], [317 mm, -571 mm, 101.6 mm]], d: 14 mm)
+  other_side = mirror(tyre + round_tyre + rim + motor + guard + guard_stay + beam + hinge + stem_link + caster_stem + fork + fork_gap + caster + round_caster + caster_axle, across: yz)
+
+  // Frame under the seat, battery and footrest
+  link_bar = tube(along: [[-240 mm, -400 mm, 372 mm], [240 mm, -400 mm, 372 mm]], d: 25 mm)
+  low_bar = tube(along: [[-240 mm, -140 mm, 262 mm], [240 mm, -140 mm, 262 mm]], d: 25 mm)
+  sketch battery_plan on xy(275 mm) { b = rect(200 mm, 250 mm, center: [0, -270 mm], corner: 10 mm) }
+  battery = extrude(battery_plan, 152 mm)
+  foot_left = tube(along: [[90 mm, -400 mm, 372 mm], [90 mm, -560 mm, 190 mm], [90 mm, -760 mm, 155 mm]], d: 20 mm, bend: 30 mm)
+  foot_right = mirror(foot_left, across: yz)
+  sketch plate_plan on yz { p = polygon([[-737 mm, 140 mm], [-848 mm, 169 mm], [-843 mm, 186 mm], [-732 mm, 157 mm]]) }
+  footplate = extrude(plate_plan, 286 mm, both: true)
+
+  color seat "#3c4046"
+  color back_panel "#3c4046"
+  color low_back "#3c4046"
+  color push_bar "#4b5057"
+  color joystick "#3c4046"
+  color tyre "#4b5057"
+  color caster "#4b5057"
+  color pad_left "#4b5057"
+
+  frame floor = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  // Middle of each armrest loop, and the ring centres of the rear pods
+  frame loop_l = place(origin: [290 mm, -378 mm, 656 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame loop_r = place(origin: [-290 mm, -378 mm, 656 mm], z: [0, 0, 1], x: [-1, 0, 0])
+  frame rear_l = place(origin: [210 mm, 63 mm, 841 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame rear_r = place(origin: [-210 mm, 63 mm, 841 mm], z: [0, 0, 1], x: [-1, 0, 0])
+  // Ring centres of the four pods, all facing straight ahead
+  frame pod_fl = place(origin: [282 mm, -467 mm, 608 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame pod_fr = place(origin: [-282 mm, -467 mm, 608 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame pod_rl = place(origin: [210 mm, 63 mm, 841 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame pod_rr = place(origin: [-210 mm, 63 mm, 841 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

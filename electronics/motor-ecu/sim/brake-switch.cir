@@ -1,0 +1,36 @@
+Brake switch: normal use, then the permit drops. Coil R/L are ASSUMED (not measured)
+.param RC=12 LC=0.3
+VB vbrk 0 29.2
+* common high side, turned off at 300 ms by the permit
+VP permit 0 PULSE(0 5 10m 1u 1u 290m 1)
+RB permit pb 10k
+Q2 pc pb 0 N3904
+R25 pg pc 10k
+R24 vbrk pg 10k
+D12 pg vbrk DZ15
+M1 sw pg vbrk vbrk P9540
+* low side on all the time: worst case, only the permit opens
+VG g 0 5
+M5 bn g ish 0 N540
+R35 ish 0 0.1
+L1 sw x {LC}
+R1 x bn {RC}
+D17 bn k UF
+D16 sw k DZ24
+RS sw 0 160k
+.model N3904 NPN(IS=6.7f BF=150 VAF=74 CJC=3.6p CJE=4.5p TF=300p)
+.model P9540 PMOS(VTO=-3.5 KP=10 RD=0.08 CBD=1n CGSO=1n CGDO=0.3n)
+.model N540 NMOS(VTO=1.7 KP=25 RD=0.03 CBD=1n CGSO=1n CGDO=0.3n)
+.model DZ15 D(IS=1e-12 BV=15 IBV=5m RS=2)
+.model DZ24 D(IS=1e-12 BV=24 IBV=1m RS=1.5)
+.model UF D(IS=1e-9 N=1.8 RS=0.05 BV=1000)
+.control
+tran 20u 400m
+meas tran i_on find i(L1) at=295m
+meas tran t_off trig v(permit) val=2.5 fall=1 targ i(L1) val=0.1 fall=1
+meas tran swmin min v(sw)
+meas tran vds_q1 min v(sw,vbrk)
+meas tran e_tvs integ i(L1) from=300m to=400m
+quit
+.endc
+.end

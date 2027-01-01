@@ -8,6 +8,7 @@ The chair's mechanical parts and its hardware as configured: CAD, print files, c
 | [BOM.md](BOM.md) | parts on hand, to buy, open |
 | [PRINT-LIST.md](PRINT-LIST.md) | parts to design or print |
 | `parts/<name>/` | one folder for each mechanical part |
+| [`electronics/motor-ecu/`](electronics/motor-ecu/README.md) | motor and brake ECU: schematic, wiring, behaviour, tests (draft r1) |
 | [`parts/_template/`](parts/_template/README.md) | copy this for a new part |
 
 Revision 1 · 2027-01-01. No part is designed here yet. Nothing here is approved for a person or for driving.
@@ -43,6 +44,8 @@ Revision 1 · 2027-01-01. No part is designed here yet. Nothing here is approved
 
 Firmware and simulators are generated from the files in chariot-device, so those numbers have one home. This repository links to them. A number
 repeated here names its source, and the source wins.
+
+Exception, by the owner's decision of 2027-01-02: the motor ECU's schematic is here, in `electronics/motor-ecu`.
 
 After a holder is made, measure the offset from tube to lens and enter it in chariot-device,
 [`geometry/chair-geometry.yaml`](https://github.com/chariot-ai-dev/chariot-device/blob/main/geometry/chair-geometry.yaml), not here.
